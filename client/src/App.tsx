@@ -150,6 +150,7 @@ function LobbyRoute() {
       onJoin={onJoin}
       defaultName={user.displayName}
       defaultAvatarId={localStorage.getItem('avatarId') || undefined}
+      userId={user.userId}
       onLogout={onLogout}
     />
   );

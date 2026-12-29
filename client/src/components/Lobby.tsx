@@ -1,9 +1,26 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { socket } from '../socket';
 import type { RoomInfo, GameMode } from '../types';
 import { generateRoomCode, getRoomCodeLength } from '@shared/roomCode';
 import AVATARS from '../avatars';
+import { HomeTable } from './home/HomeTable';
+import { HomeLogo } from './home/HomeLogo';
+import { HomePanel } from './home/HomePanel';
+import { MenuCard } from './home/MenuCard';
+import { ActionCard } from './home/ActionCard';
 import './Lobby.css';
+import './home/Home.css';
+
+type LobbyView =
+    | 'main'
+    | 'join_code'
+    | 'public_rooms'
+    | 'spectate_code'
+    | 'game_type'
+    | 'username'
+    | 'tutorial'
+    | 'leaderboard';
 
 interface LobbyProps {
     onJoin: (
@@ -16,20 +33,35 @@ interface LobbyProps {
     ) => void;
     defaultName?: string;
     defaultAvatarId?: string;
+    userId?: string;
     onLogout?: () => void;
 }
 
-export const Lobby: React.FC<LobbyProps> = ({ onJoin, defaultName, defaultAvatarId, onLogout }) => {
+export const Lobby: React.FC<LobbyProps> = ({
+    onJoin,
+    defaultName,
+    defaultAvatarId,
+    userId,
+}) => {
+    const navigate = useNavigate();
     const [name, setName] = useState(defaultName || '');
-    const [selectedAvatar, setSelectedAvatar] = useState<string>(defaultAvatarId || AVATARS[0].id);
-    const [view, setView] = useState<'main' | 'join_code' | 'public_rooms' | 'spectate_code'>('main');
-    const [gameMode, setGameMode] = useState<GameMode>('CLASSIC');
+    const [draftName, setDraftName] = useState(defaultName || '');
+    const [selectedAvatar] = useState<string>(defaultAvatarId || AVATARS[0].id);
+    const [view, setView] = useState<LobbyView>('main');
+    const [gameMode, setGameMode] = useState<GameMode>(() => {
+        const stored = localStorage.getItem('gameMode');
+        return stored === 'MEGA_DRAFT' ? 'MEGA_DRAFT' : 'CLASSIC';
+    });
     const [roomCode, setRoomCode] = useState('');
     const [assignedRoom, setAssignedRoom] = useState<string | null>(null);
     const [publicRooms, setPublicRooms] = useState<RoomInfo[]>([]);
 
+    const hasName = Boolean(name.trim());
+    const displayName = name.trim() || 'Username';
+    const codeLength = getRoomCodeLength(gameMode);
+
     useEffect(() => {
-        setRoomCode('');
+        localStorage.setItem('gameMode', gameMode);
     }, [gameMode]);
 
     useEffect(() => {
@@ -53,273 +85,326 @@ export const Lobby: React.FC<LobbyProps> = ({ onJoin, defaultName, defaultAvatar
         socket.emit('requestRoomList');
     };
 
+    const persistAvatar = () => {
+        localStorage.setItem('avatarId', selectedAvatar);
+    };
+
     const handleQuickJoin = () => {
         if (!name.trim()) return;
-        const trimmedName = name.trim();
-        localStorage.setItem('avatarId', selectedAvatar);
+        persistAvatar();
         socket.connect();
-        socket.emit('joinRandomRoom', trimmedName, selectedAvatar, gameMode);
+        socket.emit('joinRandomRoom', name.trim(), selectedAvatar, gameMode);
     };
 
     const handleCreatePrivate = () => {
         if (!name.trim()) return;
-        const trimmedName = name.trim();
         const newCode = generateRoomCode(gameMode);
-        localStorage.setItem('avatarId', selectedAvatar);
+        persistAvatar();
         socket.connect();
-        onJoin(newCode, trimmedName, true, selectedAvatar, gameMode);
-        socket.emit('joinRoom', newCode, trimmedName, true, selectedAvatar, gameMode);
+        onJoin(newCode, name.trim(), true, selectedAvatar, gameMode);
+        socket.emit('joinRoom', newCode, name.trim(), true, selectedAvatar, gameMode);
     };
 
     const handleJoinWithCode = () => {
         if (!name.trim() || !roomCode.trim()) return;
-        const trimmedName = name.trim();
         const code = roomCode.trim().toUpperCase();
-        localStorage.setItem('avatarId', selectedAvatar);
+        persistAvatar();
         socket.connect();
-        onJoin(code, trimmedName, true, selectedAvatar, gameMode);
-        socket.emit('joinRoom', code, trimmedName, true, selectedAvatar, gameMode);
+        onJoin(code, name.trim(), true, selectedAvatar, gameMode);
+        socket.emit('joinRoom', code, name.trim(), true, selectedAvatar, gameMode);
     };
 
     const handleJoinSpecificPublicRoom = (roomId: string) => {
         if (!name.trim()) return;
-        const trimmedName = name.trim();
-        localStorage.setItem('avatarId', selectedAvatar);
+        persistAvatar();
         socket.connect();
-        onJoin(roomId, trimmedName, false, selectedAvatar, gameMode);
-        socket.emit('joinRoom', roomId, trimmedName, false, selectedAvatar, gameMode);
+        onJoin(roomId, name.trim(), false, selectedAvatar, gameMode);
+        socket.emit('joinRoom', roomId, name.trim(), false, selectedAvatar, gameMode);
     };
 
     const handleSpectateRoom = (roomId: string, isPrivate: boolean) => {
         if (!name.trim()) return;
-        const trimmedName = name.trim();
         const code = roomId.trim().toUpperCase();
         if (!code) return;
-        localStorage.setItem('avatarId', selectedAvatar);
+        persistAvatar();
         socket.connect();
-        // Save session so a browser refresh re-joins as a spectator.
-        onJoin(code, trimmedName, isPrivate, selectedAvatar, gameMode, true);
-        socket.emit('joinAsSpectator', code, trimmedName, selectedAvatar);
+        onJoin(code, name.trim(), isPrivate, selectedAvatar, gameMode, true);
+        socket.emit('joinAsSpectator', code, name.trim(), selectedAvatar);
     };
-
-    const currentAvatar = AVATARS.find(a => a.id === selectedAvatar) || AVATARS[0];
 
     const handleOpenPublicRooms = () => {
         setView('public_rooms');
         fetchRooms();
     };
 
-    const codeLength = getRoomCodeLength(gameMode);
+    const handleOpenProfile = () => {
+        if (userId) {
+            navigate(`/profile/${userId}`);
+            return;
+        }
+        setView('username');
+        setDraftName(name);
+    };
+
+    const closePanel = () => setView('main');
+
+    const saveUsername = () => {
+        const trimmed = draftName.trim();
+        if (!trimmed) return;
+        setName(trimmed);
+        setView('main');
+    };
 
     return (
-        <div className="lobby-container">
-            <div className="lobby-box">
-                <img
-                    src="/EuchreLogo.png"
-                    alt="Six Hand Bid Euchre"
-                    className="lobby-logo"
+        <HomeTable>
+            <div className="home-slot-tutorial">
+                <MenuCard
+                    label="Tutorial"
+                    iconSrc="/home/icon-tutorial.png"
+                    onClick={() => setView('tutorial')}
                 />
-
-                {onLogout && (
-                    <button className="logout-btn" onClick={onLogout}>
-                        Log Out
-                    </button>
-                )}
-
-                <div className="avatar-preview" style={{ background: currentAvatar.bg }}>
-                    <span className="avatar-preview-emoji">{currentAvatar.emoji}</span>
-                </div>
-
-                <div className="avatar-grid">
-                    {AVATARS.map(a => (
-                        <button
-                            key={a.id}
-                            className={`avatar-option ${selectedAvatar === a.id ? 'selected' : ''}`}
-                            style={{ background: a.bg }}
-                            onClick={() => setSelectedAvatar(a.id)}
-                            title={a.label}
-                        >
-                            <span>{a.emoji}</span>
-                        </button>
-                    ))}
-                </div>
-
-                <input
-                    className="name-input"
-                    placeholder="Enter Your Name"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                />
-
-                <div className="mode-picker">
-                    <button
-                        className={`mode-btn ${gameMode === 'CLASSIC' ? 'active' : ''}`}
-                        onClick={() => setGameMode('CLASSIC')}
-                    >
-                        Classic (6P)
-                    </button>
-                    <button
-                        className={`mode-btn ${gameMode === 'MEGA_DRAFT' ? 'active' : ''}`}
-                        onClick={() => setGameMode('MEGA_DRAFT')}
-                    >
-                        Mega Draft (4P)
-                    </button>
-                </div>
-
-                {assignedRoom && (
-                    <div className="assigned-room">
-                        Assigned to room: <strong>{assignedRoom}</strong>
-                    </div>
-                )}
-
-                {view === 'main' && (
-                    <div className="lobby-actions">
-                        <button
-                            className="action-btn random-btn"
-                            onClick={handleQuickJoin}
-                            disabled={!name}
-                        >
-                            ⚡ Quick Play
-                        </button>
-
-                        <button
-                            className="action-btn public-btn"
-                            onClick={handleOpenPublicRooms}
-                            disabled={!name}
-                        >
-                            🌐 Browse Public Rooms
-                        </button>
-
-                        <button
-                            className="action-btn private-btn"
-                            onClick={handleCreatePrivate}
-                            disabled={!name}
-                        >
-                            🔒 Create Private Room
-                        </button>
-
-                        <button
-                            className="action-btn join-btn"
-                            onClick={() => setView('join_code')}
-                            disabled={!name}
-                        >
-                            🔑 Join with Code
-                        </button>
-
-                        <button
-                            className="action-btn spectate-btn"
-                            onClick={() => setView('spectate_code')}
-                            disabled={!name}
-                        >
-                            👀 Spectate Room
-                        </button>
-                    </div>
-                )}
-
-                {view === 'join_code' && (
-                    <div className="join-code-view">
-                        <p>Enter a room code to join a private game</p>
-                        <input
-                            className="code-input"
-                            placeholder={`${codeLength}-digit code`}
-                            value={roomCode}
-                            onChange={e => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, codeLength))}
-                            maxLength={codeLength}
-                            inputMode="numeric"
-                        />
-                        <div className="code-actions">
-                            <button
-                                className="back-btn"
-                                onClick={() => setView('main')}
-                            >
-                                Back
-                            </button>
-                            <button
-                                className="action-btn submit-btn"
-                                onClick={handleJoinWithCode}
-                                disabled={!name || !roomCode}
-                            >
-                                Join Game
-                            </button>
-                        </div>
-                    </div>
-                )}
-
-                {view === 'public_rooms' && (
-                    <div className="public-rooms-view">
-                        <div className="rooms-header">
-                            <h3>Public Rooms</h3>
-                            <button className="refresh-btn" onClick={fetchRooms}>🔄</button>
-                        </div>
-
-                        <div className="rooms-list">
-                            {publicRooms.length === 0 ? (
-                                <p className="no-rooms-msg">No public rooms available.<br />Try joining a random game!</p>
-                            ) : (
-                                publicRooms.map(r => (
-                                    <div key={r.roomId} className="room-item">
-                                        <div className="room-info">
-                                            <span className="room-id">Room {r.roomId}</span>
-                                            <span className="player-count">👥 {r.playerCount}/{r.maxPlayers} Players</span>
-                                            <span className="player-count">{r.gameMode === 'MEGA_DRAFT' ? 'Mega Draft' : 'Classic'}</span>
-                                        </div>
-                                        <div className="room-actions">
-                                            <button
-                                                className="spectate-room-btn"
-                                                onClick={() => handleSpectateRoom(r.roomId, false)}
-                                                title="Watch this room without taking a seat"
-                                            >
-                                                👀
-                                            </button>
-                                            <button
-                                                className="join-room-btn"
-                                                onClick={() => handleJoinSpecificPublicRoom(r.roomId)}
-                                            >
-                                                Join
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-
-                        <div className="code-actions">
-                            <button className="back-btn" onClick={() => setView('main')}>
-                                Back
-                            </button>
-                        </div>
-                    </div>
-                )}
-
-                {view === 'spectate_code' && (
-                    <div className="join-code-view">
-                        <p>Enter a room code to watch a game (no seat will be taken)</p>
-                        <input
-                            className="code-input"
-                            placeholder={`${codeLength}-digit code`}
-                            value={roomCode}
-                            onChange={e => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, codeLength))}
-                            maxLength={codeLength}
-                            inputMode="numeric"
-                        />
-                        <div className="code-actions">
-                            <button
-                                className="back-btn"
-                                onClick={() => setView('main')}
-                            >
-                                Back
-                            </button>
-                            <button
-                                className="action-btn submit-btn"
-                                onClick={() => handleSpectateRoom(roomCode, true)}
-                                disabled={!name || !roomCode}
-                            >
-                                Spectate
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
-        </div>
+            <div className="home-slot-leaderboard">
+                <MenuCard
+                    label="Leaderboard"
+                    iconSrc="/home/icon-leaderboard.png"
+                    onClick={() => setView('leaderboard')}
+                />
+            </div>
+            <div className="home-slot-gametype">
+                <MenuCard
+                    label="Game Type"
+                    iconSrc="/home/icon-gametype.png"
+                    onClick={() => setView('game_type')}
+                />
+            </div>
+            <div className="home-slot-profile">
+                <MenuCard
+                    label="Profile"
+                    iconSrc="/home/icon-profile.png"
+                    onClick={handleOpenProfile}
+                />
+            </div>
+            <div className="home-slot-logo">
+                <HomeLogo />
+            </div>
+            <div className="home-slot-username">
+                <MenuCard
+                    label={displayName}
+                    iconSrc="/home/icon-username.png"
+                    onClick={() => {
+                        setDraftName(name);
+                        setView('username');
+                    }}
+                />
+            </div>
+
+            {assignedRoom && (
+                <p className="home-assigned-room">
+                    Assigned to room: <strong>{assignedRoom}</strong>
+                </p>
+            )}
+
+            <div className="home-slot-actions">
+                <div className="home-actions">
+                    <ActionCard
+                        label="Quick Play"
+                        iconSrc="/home/icon-quickplay.png"
+                        onClick={handleQuickJoin}
+                        disabled={!hasName}
+                    />
+                    <ActionCard
+                        label="Browse Games"
+                        iconSrc="/home/icon-browse.png"
+                        onClick={handleOpenPublicRooms}
+                        disabled={!hasName}
+                    />
+                    <ActionCard
+                        label="Create Game"
+                        iconSrc="/home/icon-create.png"
+                        onClick={handleCreatePrivate}
+                        disabled={!hasName}
+                    />
+                    <ActionCard
+                        label="Join with Code"
+                        iconSrc="/home/icon-join.png"
+                        onClick={() => setView('join_code')}
+                        disabled={!hasName}
+                    />
+                    <ActionCard
+                        label="Spectate"
+                        iconSrc="/home/icon-spectate.png"
+                        onClick={() => setView('spectate_code')}
+                        disabled={!hasName}
+                    />
+                </div>
+            </div>
+
+            {view === 'join_code' && (
+                <HomePanel title="Join with Code" onClose={closePanel}>
+                    <p className="home-panel-copy">Enter a room code to join a private game.</p>
+                    <input
+                        className="code-input"
+                        placeholder={`${codeLength}-digit code`}
+                        value={roomCode}
+                        onChange={e => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, codeLength))}
+                        maxLength={codeLength}
+                        inputMode="numeric"
+                    />
+                    <div className="home-panel-actions">
+                        <button type="button" className="home-panel-back" onClick={closePanel}>Back</button>
+                        <button
+                            type="button"
+                            className="home-panel-btn"
+                            onClick={handleJoinWithCode}
+                            disabled={!hasName || !roomCode}
+                        >
+                            Join Game
+                        </button>
+                    </div>
+                </HomePanel>
+            )}
+
+            {view === 'public_rooms' && (
+                <HomePanel title="Browse Games" onClose={closePanel}>
+                    <div className="home-rooms-header">
+                        <h3>Public Rooms</h3>
+                        <button type="button" className="home-refresh-btn" onClick={fetchRooms}>Refresh</button>
+                    </div>
+                    <div className="home-rooms-list">
+                        {publicRooms.length === 0 ? (
+                            <p className="home-empty-rooms">No public rooms available. Try Quick Play.</p>
+                        ) : (
+                            publicRooms.map(r => (
+                                <div key={r.roomId} className="home-room-item">
+                                    <div>
+                                        <span className="home-room-id">Room {r.roomId}</span>
+                                        <span className="home-room-meta">
+                                            {r.playerCount}/{r.maxPlayers} players · {r.gameMode === 'MEGA_DRAFT' ? 'Mega Draft' : 'Classic'}
+                                        </span>
+                                    </div>
+                                    <div className="home-room-actions">
+                                        <button
+                                            type="button"
+                                            className="home-room-spectate"
+                                            onClick={() => handleSpectateRoom(r.roomId, false)}
+                                        >
+                                            Watch
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="home-room-join"
+                                            onClick={() => handleJoinSpecificPublicRoom(r.roomId)}
+                                        >
+                                            Join
+                                        </button>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                    <div className="home-panel-actions">
+                        <button type="button" className="home-panel-back" onClick={closePanel}>Back</button>
+                    </div>
+                </HomePanel>
+            )}
+
+            {view === 'spectate_code' && (
+                <HomePanel title="Spectate" onClose={closePanel}>
+                    <p className="home-panel-copy">Enter a room code to watch a game. No seat will be taken.</p>
+                    <input
+                        className="code-input"
+                        placeholder={`${codeLength}-digit code`}
+                        value={roomCode}
+                        onChange={e => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, codeLength))}
+                        maxLength={codeLength}
+                        inputMode="numeric"
+                    />
+                    <div className="home-panel-actions">
+                        <button type="button" className="home-panel-back" onClick={closePanel}>Back</button>
+                        <button
+                            type="button"
+                            className="home-panel-btn"
+                            onClick={() => handleSpectateRoom(roomCode, true)}
+                            disabled={!hasName || !roomCode}
+                        >
+                            Spectate
+                        </button>
+                    </div>
+                </HomePanel>
+            )}
+
+            {view === 'game_type' && (
+                <HomePanel title="Game Type" onClose={closePanel}>
+                    <p className="home-panel-copy">Choose the ruleset used for Quick Play, Create Game, and room codes.</p>
+                    <div className="home-mode-options">
+                        <button
+                            type="button"
+                            className={`home-mode-option ${gameMode === 'CLASSIC' ? 'active' : ''}`}
+                            onClick={() => {
+                                setGameMode('CLASSIC');
+                                setRoomCode('');
+                            }}
+                        >
+                            Classic (6P)
+                        </button>
+                        <button
+                            type="button"
+                            className={`home-mode-option ${gameMode === 'MEGA_DRAFT' ? 'active' : ''}`}
+                            onClick={() => {
+                                setGameMode('MEGA_DRAFT');
+                                setRoomCode('');
+                            }}
+                        >
+                            Mega Draft (4P)
+                        </button>
+                    </div>
+                    <div className="home-panel-actions">
+                        <button type="button" className="home-panel-btn" onClick={closePanel}>Done</button>
+                    </div>
+                </HomePanel>
+            )}
+
+            {view === 'username' && (
+                <HomePanel title="Username" onClose={closePanel}>
+                    <p className="home-panel-copy">This name is shown to other players at the table.</p>
+                    <input
+                        className="name-input"
+                        placeholder="Enter Your Name"
+                        value={draftName}
+                        onChange={e => setDraftName(e.target.value)}
+                    />
+                    <div className="home-panel-actions">
+                        <button type="button" className="home-panel-back" onClick={closePanel}>Back</button>
+                        <button
+                            type="button"
+                            className="home-panel-btn"
+                            onClick={saveUsername}
+                            disabled={!draftName.trim()}
+                        >
+                            Save
+                        </button>
+                    </div>
+                </HomePanel>
+            )}
+
+            {view === 'tutorial' && (
+                <HomePanel title="Tutorial" onClose={closePanel}>
+                    <p className="home-panel-copy">The tutorial is coming soon. It will explain how to play Classic and Mega Draft.</p>
+                    <div className="home-panel-actions">
+                        <button type="button" className="home-panel-btn" onClick={closePanel}>Back</button>
+                    </div>
+                </HomePanel>
+            )}
+
+            {view === 'leaderboard' && (
+                <HomePanel title="Leaderboard" onClose={closePanel}>
+                    <p className="home-panel-copy">The leaderboard is coming soon. Rankings will appear here once stats are available.</p>
+                    <div className="home-panel-actions">
+                        <button type="button" className="home-panel-btn" onClick={closePanel}>Back</button>
+                    </div>
+                </HomePanel>
+            )}
+        </HomeTable>
     );
 };
