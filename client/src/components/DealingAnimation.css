@@ -13,11 +13,12 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #ffd700;
-    text-shadow: 0 0 20px rgba(255,215,0,0.4);
-    letter-spacing: 0.08em;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #f4e4b3;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    letter-spacing: 0.12em;
     z-index: 210;
     animation: dealLabelPulse 1s ease-in-out infinite alternate;
 }
@@ -53,30 +54,15 @@
     width: 30px;
     height: 44px;
     border-radius: 4px;
-    background: linear-gradient(135deg, #2563eb, #1e3a8a);
-    border: 1.5px solid rgba(255,255,255,0.2);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    background-color: #0b2416;
+    background-image: url('/cards/back.svg');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     position: absolute;
     top: 0;
     left: 0;
-}
-
-.deal-card-face::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    right: 3px;
-    bottom: 3px;
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 2px;
-    background: repeating-linear-gradient(
-        45deg,
-        transparent,
-        transparent 3px,
-        rgba(255,255,255,0.04) 3px,
-        rgba(255,255,255,0.04) 6px
-    );
 }
 
 .deal-card-face.second {

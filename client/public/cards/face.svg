@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 116" fill="none">
+  <defs>
+    <linearGradient id="parchment" x1="8" y1="4" x2="74" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8efd4"/>
+      <stop offset="0.55" stop-color="#f1e2b8"/>
+      <stop offset="1" stop-color="#e6d09a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="80" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0d48a"/>
+      <stop offset="0.5" stop-color="#c9a45a"/>
+      <stop offset="1" stop-color="#8d6a2e"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.7" y="0.7" width="78.6" height="114.6" rx="7.2" fill="url(#parchment)" stroke="url(#gold)" stroke-width="1.5"/>
+  <rect x="3.6" y="3.6" width="72.8" height="108.8" rx="5.2" stroke="#d4af67" stroke-opacity="0.85" stroke-width="0.7"/>
+  <path d="M8.2 14.2c0-3.3 2.6-5.8 5.8-5.8" stroke="#c9a45a" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M71.8 14.2c0-3.3-2.6-5.8-5.8-5.8" stroke="#c9a45a" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M8.2 101.8c0 3.3 2.6 5.8 5.8 5.8" stroke="#c9a45a" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M71.8 101.8c0 3.3-2.6 5.8-5.8 5.8" stroke="#c9a45a" stroke-width="0.8" stroke-linecap="round"/>
+</svg>
