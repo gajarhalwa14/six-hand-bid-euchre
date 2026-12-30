@@ -26,6 +26,11 @@ const SUIT_COLOR: Record<Suit, string> = {
     Spades: '#1a1a1a', Hearts: '#cc1111', Clubs: '#1a1a1a', Diamonds: '#cc1111'
 };
 
+// Dark felt panels need light suit marks; near-black spades/clubs disappear.
+const PANEL_SUIT_COLOR: Record<Suit, string> = {
+    Spades: '#f4e4b3', Hearts: '#ff6b6b', Clubs: '#f4e4b3', Diamonds: '#ff6b6b'
+};
+
 export const Controls: React.FC<Props> = ({ gameState, myIndex, selectedCardIds, onAction }) => {
     const isMegaDraft = gameState.gameMode === 'MEGA_DRAFT';
     const shootDiscardCount = isMegaDraft && gameState.winningBid?.amount === 10 ? 1 : 2;
@@ -57,7 +62,7 @@ export const Controls: React.FC<Props> = ({ gameState, myIndex, selectedCardIds,
             return (
                 <>
                     {bid.amount}{' '}
-                    <span style={{ color: SUIT_COLOR[bid.suit] }}>{SUIT_SYMBOL[bid.suit]}</span>
+                    <span style={{ color: PANEL_SUIT_COLOR[bid.suit] }}>{SUIT_SYMBOL[bid.suit]}</span>
                 </>
             );
         }
@@ -149,7 +154,7 @@ export const Controls: React.FC<Props> = ({ gameState, myIndex, selectedCardIds,
                                 : concealed
                                     ? getShootLabelForAmount(b.amount, gameState.gameMode)
                                     : b.type === 'SUIT' && b.suit
-                                        ? <>{b.amount} <span style={{ color: SUIT_COLOR[b.suit as Suit] }}>{SUIT_SYMBOL[b.suit as Suit]}</span></>
+                                        ? <>{b.amount} <span style={{ color: PANEL_SUIT_COLOR[b.suit as Suit] }}>{SUIT_SYMBOL[b.suit as Suit]}</span></>
                                         : isShootBidAmount(b.amount, gameState.gameMode)
                                             ? getShootLabelForAmount(b.amount, gameState.gameMode)
                                             : `${b.amount} ${b.type}`;
@@ -205,7 +210,7 @@ export const Controls: React.FC<Props> = ({ gameState, myIndex, selectedCardIds,
                     <label className="section-label">Type</label>
                     <div className="btn-group">
                         <button onClick={() => setBidType('SUIT')} className={clsx('bid-type-btn', { active: bidType === 'SUIT' })}>
-                            <span className="suit-icon" style={{ color: SUIT_COLOR[bidSuit] }}>{SUIT_SYMBOL[bidSuit]}</span> Suit
+                            Suit
                         </button>
                         <button onClick={() => setBidType('HIGH')} className={clsx('bid-type-btn', { active: bidType === 'HIGH' })}>High</button>
                         <button onClick={() => setBidType('LOW')} className={clsx('bid-type-btn', { active: bidType === 'LOW' })}>Low</button>
@@ -335,7 +340,7 @@ export const Controls: React.FC<Props> = ({ gameState, myIndex, selectedCardIds,
                     {lead ? (
                         <div className="lead-suit-hint">
                             Lead suit:{' '}
-                            <span className="lead-suit-symbol" style={{ color: SUIT_COLOR[lead] }}>
+                            <span className="lead-suit-symbol" style={{ color: PANEL_SUIT_COLOR[lead] }}>
                                 {SUIT_SYMBOL[lead]} {lead}
                             </span>
                         </div>

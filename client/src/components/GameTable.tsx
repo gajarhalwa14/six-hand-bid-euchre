@@ -562,7 +562,7 @@ export const GameTable: React.FC<Props> = ({ gameState, myId, onLeave }) => {
     const winningPlay = winningCardIndex !== -1 ? gameState.currentTrick.plays[winningCardIndex] : null;
 
     return (
-        <div className={`table ${isSpectator ? 'spectator-view' : ''}`}>
+        <div className={`table ${isSpectator ? 'spectator-view' : ''} phase-${gameState.phase.toLowerCase()}`}>
             {/* Back to Home */}
             <button className="back-home-btn" onClick={onLeave}>
                 &larr; Leave Game
@@ -742,7 +742,7 @@ export const GameTable: React.FC<Props> = ({ gameState, myId, onLeave }) => {
                         bidText = getShootLabelForAmount(playerBid.amount, gameState.gameMode);
                     } else if (playerBid.type === 'SUIT' && playerBid.suit) {
                         const sym = SUIT_SYMBOL[playerBid.suit] || playerBid.suit;
-                        const col = SUIT_COLOR[playerBid.suit] || '#000';
+                        const col = SUIT_COLOR[playerBid.suit] || '#1a1a1a';
                         bidText = <>{playerBid.amount} <span style={{ color: col }}>{sym}</span></>;
                     } else {
                         bidText = `${playerBid.amount} ${playerBid.type}`;
@@ -787,7 +787,7 @@ export const GameTable: React.FC<Props> = ({ gameState, myId, onLeave }) => {
 
             {/* Center Trick / Bidding */}
             <div className="trick-zone">
-                {gameState.phase === 'BIDDING' && (
+                {gameState.phase === 'BIDDING' && gameState.currentBidderIndex !== myIndex && (
                     <div className="bidding-center-panel">
                         <div className="bidding-center-label">Current Bid</div>
                         {gameState.winningBid ? (

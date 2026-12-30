@@ -771,7 +771,15 @@
     left: 8%;
 }
 .top-left { top: 18%; left: 8%; }
-.top { top: 60px; left: 50%; transform: translateX(-50%); }
+.top { top: 52px; left: 50%; transform: translateX(-50%); }
+
+/* Keep the tall bid panel from covering the top seat and its badges. */
+.table.phase-bidding .top {
+    top: 44px;
+}
+.table.phase-bidding .controls-overlay {
+    bottom: calc(var(--hand-area) + 4px);
+}
 .top-right { top: 18%; right: 8%; }
 .bottom-right {
     bottom: max(18%, calc(var(--hand-area) + 8px));
@@ -1156,12 +1164,22 @@
     transition: transform 0.3s ease;
 }
 
-.pos-0 { top: 50px;  left: -8px;  z-index: 1; }
-.pos-1 { top: 20px;  left: -80px; z-index: 2; }
-.pos-2 { top: -60px; left: -80px; z-index: 3; }
-.pos-3 { top: -85px; left: -8px;  z-index: 4; }
-.pos-4 { top: -60px; left: 64px;  z-index: 5; }
-.pos-5 { top: 20px;  left: 64px;  z-index: 6; }
+.trick-card .card {
+    width: var(--hand-card-w);
+    height: var(--hand-card-h);
+    box-shadow:
+        0 0 0 1px rgba(42, 28, 10, 0.18),
+        0 3px 8px rgba(0, 0, 0, 0.28),
+        0 8px 18px rgba(0, 0, 0, 0.22);
+}
+
+/* Spread so each played card keeps its rank/suit corner visible. */
+.pos-0 { top: 52px;   left: -40px;  z-index: 1; }
+.pos-1 { top: 22px;   left: -128px; z-index: 2; }
+.pos-2 { top: -108px; left: -128px; z-index: 3; }
+.pos-3 { top: -136px; left: -40px;  z-index: 4; }
+.pos-4 { top: -108px; left: 48px;   z-index: 5; }
+.pos-5 { top: 22px;   left: 48px;   z-index: 6; }
 
 .trick-card.team-A .card {
     box-shadow:
@@ -1268,7 +1286,8 @@
 /* ---- Bid Bubble ---- */
 .bid-bubble {
     position: absolute;
-    top: -26px;
+    top: auto;
+    bottom: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
     background: linear-gradient(180deg, #f8efd4, #e6d09a);
@@ -1279,20 +1298,39 @@
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     white-space: nowrap;
-    z-index: 1;
+    z-index: 16;
     border: 1px solid #c9a45a;
+}
+
+/* Side seats: park the bid beside the avatar so it stays off the face and team pill. */
+.player-seat.left .bid-bubble,
+.player-seat.top-left .bid-bubble,
+.player-seat.bottom-left .bid-bubble {
+    left: calc(100% - 8px);
+    right: auto;
+    top: 8px;
+    bottom: auto;
+    transform: none;
+}
+
+.player-seat.right .bid-bubble,
+.player-seat.top-right .bid-bubble,
+.player-seat.bottom-right .bid-bubble {
+    left: auto;
+    right: calc(100% - 8px);
+    top: 8px;
+    bottom: auto;
+    transform: none;
 }
 
 /* ---- Badges ---- */
 .player-role-badges {
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: static;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3px;
+    margin-top: 4px;
     z-index: 15;
     pointer-events: none;
 }
@@ -1877,14 +1915,19 @@
     .avatar-emoji, .avatar-initial { font-size: 1.3rem; }
     .player-name { font-size: 0.65rem; max-width: 78px; }
     .team-label { font-size: 0.55rem; padding: 1px 6px; }
-    .bid-bubble { font-size: 0.68rem; padding: 2px 8px; top: -22px; }
+    .bid-bubble { font-size: 0.68rem; padding: 2px 8px; }
 
     .table {
         --card-peek: 30px;
     }
 
-    /* Trick zone: scale down so cards don't drift off-center on small screens */
-    .trick-zone { transform: translate(0, 0) scale(0.85); transform-origin: center; }
+    .trick-zone { transform: none; transform-origin: center; }
+    .pos-0 { top: 44px;   left: -36px; }
+    .pos-1 { top: 18px;   left: -112px; }
+    .pos-2 { top: -92px;  left: -112px; }
+    .pos-3 { top: -118px; left: -36px; }
+    .pos-4 { top: -92px;  left: 40px; }
+    .pos-5 { top: 18px;   left: 40px; }
     .bidding-center-panel { min-width: min(240px, 80vw); padding: 14px 18px; }
     .bidding-center-value { font-size: 1.35rem; }
 
@@ -1946,13 +1989,11 @@
     .bid-bubble {
         font-size: 0.62rem;
         padding: 2px 6px;
-        top: -18px;
         border-radius: 10px;
     }
     .badge {
         font-size: 0.48rem;
         padding: 1px 6px;
-        bottom: -6px;
     }
 
     .table {
@@ -1969,6 +2010,11 @@
     .top { top: calc(70px + env(safe-area-inset-top, 0px)); }
     .bottom-left  { bottom: calc(var(--hand-area) + 6px); left: 2%; }
     .bottom-right { bottom: calc(var(--hand-area) + 6px); right: 2%; }
+    .table.phase-bidding .bottom-left,
+    .table.phase-bidding .bottom-right {
+        bottom: auto;
+        top: 34%;
+    }
     .top-left     { top: calc(18% + env(safe-area-inset-top, 0px) / 2); left: 2%; }
     .top-right    { top: calc(18% + env(safe-area-inset-top, 0px) / 2); right: 2%; }
     .left         { left: 2%; }
@@ -1991,8 +2037,14 @@
         transform: scale(1.05);
     }
 
-    /* Trick zone: scale to roughly match the smaller cards */
-    .trick-zone { transform: scale(0.65); }
+    /* Keep played cards near hand size so ranks stay readable on phones. */
+    .trick-zone { transform: none; }
+    .pos-0 { top: 38px;   left: -32px; }
+    .pos-1 { top: 14px;   left: -96px; }
+    .pos-2 { top: -78px;  left: -96px; }
+    .pos-3 { top: -100px; left: -32px; }
+    .pos-4 { top: -78px;  left: 32px; }
+    .pos-5 { top: 14px;   left: 32px; }
     .bidding-center-panel { min-width: min(200px, 88vw); padding: 12px 14px; }
     .bidding-center-label { font-size: 0.6rem; }
     .bidding-center-value { font-size: 1.15rem; }
@@ -2075,7 +2127,13 @@
         padding: 0 8px;
     }
 
-    .trick-zone { transform: scale(0.55); }
+    .trick-zone { transform: none; }
+    .pos-0 { top: 34px;  left: -29px; }
+    .pos-1 { top: 12px;  left: -86px; }
+    .pos-2 { top: -70px; left: -86px; }
+    .pos-3 { top: -90px; left: -29px; }
+    .pos-4 { top: -70px; left: 28px; }
+    .pos-5 { top: 12px;  left: 28px; }
 
     .chat-panel.minimized { width: 130px; }
 }

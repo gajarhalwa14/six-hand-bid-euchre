@@ -30,10 +30,11 @@
 .bidding-panel {
     width: 420px;
     max-width: 95vw;
+    padding: 12px 16px;
 }
 
 .bid-section {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .section-label {
@@ -109,12 +110,16 @@
     border-radius: 6px;
     background: rgba(0, 0, 0, 0.22);
     color: #f7edd2;
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: 0.72rem;
+    font-weight: 700;
     cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     transition: all 0.15s ease;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
 }
 
@@ -126,12 +131,6 @@
     box-shadow: 0 0 10px rgba(212, 175, 103, 0.28);
 }
 
-.bid-type-btn.active .suit-icon { color: inherit; }
-
-.suit-icon {
-    font-size: 1.1rem;
-    line-height: 1;
-}
 
 /* Suit selector buttons */
 .suit-group {
@@ -323,6 +322,7 @@
 
 .your-turn-panel .lead-suit-symbol {
     font-weight: 800;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
 }
 
 .your-turn-panel .tram-btn {
@@ -484,7 +484,7 @@
     .bid-type-btn {
         height: 30px;
         padding: 0 12px;
-        font-size: 0.72rem;
+        font-size: 0.64rem;
     }
 
     .suit-btn {
