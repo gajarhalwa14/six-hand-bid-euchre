@@ -221,7 +221,7 @@ export const Controls: React.FC<Props> = ({ gameState, myIndex, selectedCardIds,
                                     key={s}
                                     onClick={() => setBidSuit(s)}
                                     className={clsx('suit-btn', { active: bidSuit === s })}
-                                    style={{ color: bidSuit === s ? '#fff' : SUIT_COLOR[s] }}
+                                    style={{ color: SUIT_COLOR[s] }}
                                 >
                                     <span className="suit-btn-symbol">{SUIT_SYMBOL[s]}</span>
                                 </button>

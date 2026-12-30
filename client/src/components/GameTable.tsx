@@ -27,7 +27,7 @@ const SUIT_COLOR: Record<string, string> = {
 // values are unreadable on dark, so use white for black suits and a brighter
 // red for hearts/diamonds.
 const HUD_SUIT_COLOR: Record<string, string> = {
-    Spades: '#ffffff', Hearts: '#ff5b6b', Clubs: '#ffffff', Diamonds: '#ff5b6b'
+    Spades: '#f4e4b3', Hearts: '#ff6b6b', Clubs: '#f4e4b3', Diamonds: '#ff6b6b'
 };
 
 const RANK_SORT: Record<string, number> = { 'A': 6, 'K': 5, 'Q': 4, 'J': 3, '10': 2, '9': 1 };
@@ -602,7 +602,7 @@ export const GameTable: React.FC<Props> = ({ gameState, myId, onLeave }) => {
                             {shouldHideTrumpHud(gameState, myIndex) ? (
                                 <span className="hud-trump-text">Hidden</span>
                             ) : gameState.trump ? (
-                                <span className="hud-trump-value" style={{ color: HUD_SUIT_COLOR[gameState.trump] || '#fff' }}>
+                                <span className="hud-trump-value" style={{ color: HUD_SUIT_COLOR[gameState.trump] || '#f4e4b3' }}>
                                     {SUIT_SYMBOL[gameState.trump]}
                                 </span>
                             ) : (
